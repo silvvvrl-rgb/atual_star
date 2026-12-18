@@ -1,0 +1,87 @@
+-- Star Auto Center - estrutura do banco (MySQL 5.7+/8 ou MariaDB 10.3+)
+-- Pode ser importado pelo phpMyAdmin. O app também executa este arquivo ao iniciar (é seguro repetir).
+SET NAMES utf8mb4;
+
+CREATE TABLE IF NOT EXISTS admin_users (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(80) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  UNIQUE KEY uq_admin_username (username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash CHAR(64) NOT NULL PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  expires_at BIGINT NOT NULL,
+  KEY idx_sessions_exp (expires_at),
+  CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES admin_users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS services (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(160) NOT NULL,
+  description TEXT NULL,
+  duration_min INT NOT NULL DEFAULT 60,
+  price_text VARCHAR(160) NOT NULL DEFAULT '',
+  icon VARCHAR(60) NOT NULL DEFAULT '',
+  image VARCHAR(500) NOT NULL DEFAULT '',
+  `position` INT NOT NULL DEFAULT 0,
+  active TINYINT NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS content (
+  ckey VARCHAR(80) NOT NULL PRIMARY KEY,
+  cvalue TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS gallery (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(200) NOT NULL DEFAULT '',
+  caption VARCHAR(500) NOT NULL DEFAULT '',
+  image VARCHAR(500) NOT NULL,
+  `position` INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  author VARCHAR(160) NOT NULL,
+  rating INT NOT NULL DEFAULT 5,
+  `text` TEXT NOT NULL,
+  `position` INT NOT NULL DEFAULT 0,
+  active TINYINT NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS business_hours (
+  weekday TINYINT NOT NULL PRIMARY KEY,
+  open_time CHAR(5) NOT NULL,
+  close_time CHAR(5) NOT NULL,
+  closed TINYINT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS blocked_slots (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `date` CHAR(10) NOT NULL,
+  `time` CHAR(5) NULL,
+  reason VARCHAR(200) NOT NULL DEFAULT '',
+  KEY idx_blocked_date (`date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS appointments (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  service_id INT UNSIGNED NULL,
+  service_name VARCHAR(160) NOT NULL,
+  customer_name VARCHAR(160) NOT NULL,
+  phone VARCHAR(30) NOT NULL,
+  email VARCHAR(160) NOT NULL DEFAULT '',
+  vehicle_make VARCHAR(80) NOT NULL,
+  vehicle_model VARCHAR(120) NOT NULL,
+  vehicle_year INT NULL,
+  plate VARCHAR(20) NOT NULL DEFAULT '',
+  notes VARCHAR(1000) NOT NULL DEFAULT '',
+  `date` CHAR(10) NOT NULL,
+  `time` CHAR(5) NOT NULL,
+  status ENUM('pending','confirmed','cancelled') NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_appt_date (`date`, `time`),
+  CONSTRAINT fk_appt_service FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
