@@ -120,7 +120,17 @@
     <div class="book">
       <!-- FORMULÁRIO: o JavaScript valida os campos e envia o pedido para o servidor (/api/appointments). -->
 <form id="booking" class="book__form" novalidate>
-        <fieldset><legend><span>1</span> Serviço</legend><div class="options" id="service-options"></div></fieldset>
+  
+        <fieldset>
+  <legend><span>1</span> Serviço</legend>
+
+  <div class="options" id="service-options"></div>
+
+  <button class="btn btn--sm booking-more" id="verTodosAgendamento" type="button" hidden>
+    VER TODOS OS SERVIÇOS
+  </button>
+</fieldset>
+  
         <fieldset><legend><span>2</span> Data e horário</legend>
           <label class="field">Data<input type="date" id="b-date" required></label>
           <div class="slots" id="slots" role="group" aria-label="Horários disponíveis" aria-live="polite"><p class="hint">Escolha uma data para ver os horários.</p></div>
