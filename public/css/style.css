@@ -742,6 +742,11 @@ dialog p {
   font: 700 1.5rem/1.1 var(--display);
   text-transform: uppercase;
 }
+.book__sum dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 
 /* Cada etapa do formulário (serviço, data e horário, seus dados, veículo). */
 fieldset {
@@ -814,7 +819,31 @@ textarea:focus {
   gap: 0 1rem;
 }
 
-.options,
+
+/* Evita que nomes grandes ultrapassem os cartões do agendamento */
+.options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.opt {
+  min-width: 0;
+}
+
+.opt span {
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.opt b,
+.opt small {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+
+
+
 .slots {
   display: grid;
   grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
