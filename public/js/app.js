@@ -79,16 +79,56 @@ function renderServices(list) {
   }));
 }
 
-// Cria as fotos da galeria.
+// Cria as fotos da galeria com opção de ver mais.
 function renderGallery(list) {
+  const gallery = $('#gallery');
+  const moreBtn = $('#verMaisFotos');
+  const maxVisible = 4;
+  let expanded = false;
+
   $('#gallery-empty').hidden = list.length > 0;
-  $('#gallery').replaceChildren(...list.map((g) => {
+
+  gallery.replaceChildren(...list.map((g, index) => {
     const src = safeImg(g.image);
-    return el('figure', { class: 'reveal' },
-      el('button', { type: 'button', 'aria-label': 'Ampliar: ' + (g.title || 'imagem'), onclick: () => openLightbox(src, g.title, g.caption) },
-        el('img', { src, alt: g.title || g.caption || 'Trabalho realizado', loading: 'lazy' })),
-      g.title ? el('figcaption', {}, g.title) : null);
+
+    const figure = el('figure', { class: 'reveal' },
+      el('button', {
+        type: 'button',
+        'aria-label': 'Ampliar: ' + (g.title || 'imagem'),
+        onclick: () => openLightbox(src, g.title, g.caption)
+      },
+        el('img', {
+          src,
+          alt: g.title || g.caption || 'Trabalho realizado',
+          loading: 'lazy'
+        })
+      ),
+      g.title ? el('figcaption', {}, g.title) : null
+    );
+
+    if (index >= maxVisible) {
+      figure.hidden = true;
+    }
+
+    return figure;
   }));
+
+  if (!moreBtn) return;
+
+  moreBtn.hidden = list.length <= maxVisible;
+  moreBtn.textContent = 'VER MAIS FOTOS';
+
+  moreBtn.onclick = () => {
+    expanded = !expanded;
+
+    [...gallery.children].forEach((figure, index) => {
+      figure.hidden = !expanded && index >= maxVisible;
+    });
+
+    moreBtn.textContent = expanded
+      ? 'VER MENOS FOTOS'
+      : 'VER MAIS FOTOS';
+  };
 }
 // Abre a janela com a foto ampliada.
 function openLightbox(src, title, cap) {
