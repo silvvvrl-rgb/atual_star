@@ -1106,3 +1106,13 @@ textarea:focus {
 [hidden] {
   display: none!important;
 }
+.services-more,
+.booking-more {
+  display: block;
+  margin: 20px auto;
+}
+
+.services-more[hidden],
+.booking-more[hidden] {
+  display: none !important;
+}
