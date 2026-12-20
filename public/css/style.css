@@ -616,7 +616,15 @@ h3 {
   letter-spacing: .04em;
   pointer-events: none;
 }
+/* BOTÃO VER MAIS FOTOS */
+.gallery-more {
+  display: block;
+  margin: 2rem auto 0;
+}
 
+.gallery-more[hidden] {
+  display: none;
+}
 /* Janela que amplia a foto da galeria quando o visitante clica. */
 dialog {
   border: 0;
