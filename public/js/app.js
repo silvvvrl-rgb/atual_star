@@ -62,21 +62,117 @@ function renderContent(c) {
 }
 
 // Cria os cartões da seção Serviços e as opções do formulário de agendamento.
+
 function renderServices(list) {
-  $('#services').replaceChildren(...list.map((s, i) => {
+  const maxVisible = 4;
+
+  // ===== CARTÕES DA SEÇÃO SERVIÇOS =====
+  const services = $('#services');
+  const moreBtn = $('#verMaisServicos');
+  let servicesExpanded = false;
+
+  const cards = list.map((s, i) => {
     const img = safeImg(s.image);
-    return el('article', { class: 'card reveal' },
-      img ? el('img', { class: 'card__img', src: img, alt: '', loading: 'lazy' }) : el('span', { class: 'card__n' }, String(i + 1).padStart(2, '0')),
-      el('h3', {}, s.name), el('p', {}, s.description),
-      el('div', { class: 'card__meta' }, el('span', {}, s.duration_min ? `~ ${s.duration_min} min` : ''), el('span', {}, s.price_text || '')));
-  }));
+
+    const card = el('article', { class: 'card reveal' },
+      img
+        ? el('img', {
+            class: 'card__img',
+            src: img,
+            alt: '',
+            loading: 'lazy'
+          })
+        : el('span', {
+            class: 'card__n'
+          }, String(i + 1).padStart(2, '0')),
+      el('h3', {}, s.name),
+      el('p', {}, s.description),
+      el('div', { class: 'card__meta' },
+        el('span', {}, s.duration_min ? `~ ${s.duration_min} min` : ''),
+        el('span', {}, s.price_text || '')
+      )
+    );
+
+    card.hidden = i >= maxVisible;
+    return card;
+  });
+
+  services.replaceChildren(...cards);
+
+  if (moreBtn) {
+    moreBtn.hidden = list.length <= maxVisible;
+    moreBtn.textContent = 'VER MAIS SERVIÇOS';
+
+    moreBtn.onclick = () => {
+      servicesExpanded = !servicesExpanded;
+
+      cards.forEach((card, i) => {
+        card.hidden = !servicesExpanded && i >= maxVisible;
+      });
+
+      moreBtn.textContent = servicesExpanded
+        ? 'VER MENOS SERVIÇOS'
+        : 'VER MAIS SERVIÇOS';
+    };
+  }
+
+  // ===== OPÇÕES DO AGENDAMENTO =====
   const box = $('#service-options');
-  if (!list.length) { box.replaceChildren(el('p', { class: 'hint' }, 'Nenhum serviço disponível no momento.')); return; }
-  box.replaceChildren(...list.map((s) => {
-    const inp = el('input', { type: 'radio', name: 'service', value: s.id, required: true });
-    inp.addEventListener('change', () => { state.service = s; $('#sum-service').textContent = s.name; });
-    return el('label', { class: 'opt' }, inp, el('span', {}, el('b', {}, s.name), el('small', {}, s.duration_min ? `~ ${s.duration_min} min` : '')));
-  }));
+  const bookingBtn = $('#verTodosAgendamento');
+  let bookingExpanded = false;
+
+  if (!list.length) {
+    box.replaceChildren(
+      el('p', { class: 'hint' }, 'Nenhum serviço disponível no momento.')
+    );
+
+    if (bookingBtn) bookingBtn.hidden = true;
+    return;
+  }
+
+  const options = list.map((s, i) => {
+    const inp = el('input', {
+      type: 'radio',
+      name: 'service',
+      value: s.id,
+      required: true
+    });
+
+    inp.addEventListener('change', () => {
+      state.service = s;
+      $('#sum-service').textContent = s.name;
+    });
+
+    const option = el('label', { class: 'opt' },
+      inp,
+      el('span', {},
+        el('b', {}, s.name),
+        el('small', {}, s.duration_min ? `~ ${s.duration_min} min` : '')
+      )
+    );
+
+    option.hidden = i >= maxVisible;
+    return option;
+  });
+
+  box.replaceChildren(...options);
+
+  if (bookingBtn) {
+    bookingBtn.hidden = list.length <= maxVisible;
+    bookingBtn.textContent = 'VER TODOS OS SERVIÇOS';
+
+    bookingBtn.onclick = () => {
+      bookingExpanded = !bookingExpanded;
+
+      options.forEach((option, i) => {
+        option.hidden = !bookingExpanded && i >= maxVisible;
+      });
+
+      bookingBtn.textContent = bookingExpanded
+        ? 'VER MENOS SERVIÇOS'
+        : 'VER TODOS OS SERVIÇOS';
+    };
+  }
 }
 
 // Cria as fotos da galeria com opção de ver mais.
